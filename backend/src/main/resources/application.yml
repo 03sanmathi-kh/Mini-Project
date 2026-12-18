@@ -12,7 +12,7 @@ spring:
     hibernate:
       ddl-auto: validate
 server:
-  port: 8080
+  port: ${PORT:8080}
   error:
     include-message: never
 app:
@@ -20,6 +20,8 @@ app:
   admin-local-part: ${ADMIN_LOCAL_PART:admin}
   admin-password: ${ADMIN_PASSWORD}
   secure-cookie: ${SECURE_COOKIE:false}
-  allowed-origin: ${ALLOWED_ORIGIN:http://localhost:5173}
+  allowed-origin: ${ALLOWED_ORIGIN:${RENDER_EXTERNAL_URL:http://localhost:5173}}
 
   upload-dir: ${UPLOAD_DIR:./uploads}
+  # Keep a copy of each upload in the database, for hosts whose disk is wiped on restart.
+  documents-in-database: ${DOCUMENTS_IN_DATABASE:false}
