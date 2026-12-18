@@ -6,6 +6,7 @@ backend/.idea/
 *.backup
 review_evidence/integration/backend-process.json
 review_evidence/integration/frontend-process.json
+review_evidence/integration/public-hosting.json
 FINAL_GATE3_DELIVERABLES/evidence/demo-processes.json
 backend/target/
 backend/target-review/
@@ -34,3 +35,8 @@ backend/target-modern/
 backend/target-modern-pg/
 uploads/
 backend/uploads/
+
+# Local Maven caches (never commit)
+.m2/
+.test-m2/
+backend/.test-m2/

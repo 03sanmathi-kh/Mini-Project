@@ -1,0 +1,38 @@
+# Render Blueprint. Values marked "sync: false" are typed into Render's dashboard, never stored here.
+services:
+  - type: web
+    name: permitworks
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # The home page does not query the database, so checks and keep-awake pings let Neon sleep.
+    healthCheckPath: /
+    envVars:
+      - key: DB_URL # full JDBC address from Neon, including user and password
+        sync: false
+      # The user and password inside DB_URL win; these only satisfy the required settings.
+      - key: DB_USER
+        value: set-in-db-url
+      - key: DB_PASSWORD
+        value: set-in-db-url
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SECURE_COOKIE
+        value: "true"
+      - key: DOCUMENTS_IN_DATABASE
+        value: "true"
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native
+      # Release idle connections so the free Neon database can suspend and save its monthly hours.
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+        value: "0"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      - key: SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT
+        value: "60000"
+      - key: SPRING_DATASOURCE_HIKARI_KEEPALIVE_TIME
+        value: "0"

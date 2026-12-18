@@ -27,6 +27,15 @@
 .login input{color:#24372f;-webkit-text-fill-color:#24372f;caret-color:#24372f}
 .login input::placeholder{color:#78867f;opacity:1;-webkit-text-fill-color:#78867f}
 .login input::selection{color:#fff;background:#276b58}
+.attachment-list{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.attachment-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #d7e2dc;border-radius:8px;min-width:0}
+.attachment-preview{width:64px;height:64px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.attachment-item>.icon{width:28px;height:28px;flex-shrink:0}
+.attachment-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.attachment-info strong,.attachment-info small{display:block}
+.attachment-info small{margin-top:4px;color:#60756a}
+.attachment-item .btn{flex-shrink:0}
+@media(max-width:560px){.attachment-item{flex-wrap:wrap}.attachment-item .btn{margin-left:auto}}
 .login input:-webkit-autofill,
 .login input:-webkit-autofill:hover,
 .login input:-webkit-autofill:focus,

@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController @RequestMapping("/api/permits/{applicationId}/documents/files")
 public class DocumentController {
+ @org.springframework.beans.factory.annotation.Value("${app.documents-in-database:false}") private boolean documentsInDatabase;
  private final DocumentStore store;private final PermitService service;private final PermitRecords permits;private final DocumentVersions versions;private final AuditService audit;private final Clock clock;
  public DocumentController(PermitService s,PermitRecords p,DocumentVersions v,AuditService a,Clock c,DocumentStore store){this.store=store;service=s;permits=p;versions=v;audit=a;clock=c;}
  public record Metadata(Long id,String name,int version,String contentType,long size,String sha256,Instant uploadedAt){}
@@ -25,7 +26,7 @@ public class DocumentController {
   String name=file.getOriginalFilename();if(name==null||!name.matches("[A-Za-z0-9][A-Za-z0-9 ._-]{0,149}")||name.contains("..")||file.isEmpty()||file.getSize()>5242880)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Use a safe filename and a nonempty PDF, PNG or JPEG up to 5 MB.");
   byte[] content=file.getBytes();String type=detect(content);if(type==null)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Only PDF, PNG and JPEG content is accepted.");
   DocumentVersion d=new DocumentVersion();d.applicationId=applicationId;d.documentName=name;d.versionNo=versions.findFirstByApplicationIdAndDocumentNameOrderByVersionNoDesc(applicationId,name).map(v->v.versionNo+1).orElse(1);
-  d.contentType=type;d.contentSize=content.length;d.contentBase64="";d.contentHash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));d.uploadedBy=actor.id;d.uploadedAt=clock.instant();store.put(applicationId,d.contentHash,content);versions.save(d);
+  d.contentType=type;d.contentSize=content.length;d.contentBase64=documentsInDatabase?Base64.getEncoder().encodeToString(content):"";d.contentHash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));d.uploadedBy=actor.id;d.uploadedAt=clock.instant();store.put(applicationId,d.contentHash,content);versions.save(d);
   audit.record(actor,"DOCUMENT_UPLOADED","permit",applicationId,"name="+name+"; version="+d.versionNo+"; sha256="+d.contentHash);return metadata(d);
  }
  @GetMapping("/{id}") public ResponseEntity<byte[]> download(@PathVariable Long applicationId,@PathVariable Long id,HttpServletRequest r)throws Exception{
