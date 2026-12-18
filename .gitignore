@@ -35,3 +35,8 @@ backend/target-modern/
 backend/target-modern-pg/
 uploads/
 backend/uploads/
+
+# Local Maven caches (never commit)
+.m2/
+.test-m2/
+backend/.test-m2/
