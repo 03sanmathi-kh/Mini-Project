@@ -5,7 +5,7 @@ import json,re,subprocess,xml.etree.ElementTree as E
 from docx import Document
 from docx.shared import Inches,Pt,RGBColor
 from docx.oxml import OxmlElement
-ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'FINAL_GATE3_DELIVERABLES';EV=OUT/'evidence'
+ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'docs/deliverables/gate3-registration';EV=OUT/'evidence'
 def write(name,text): (OUT/name).write_text(text.strip()+'\n',encoding='utf-8')
 def cases(folder):
  result=[]
@@ -169,10 +169,10 @@ Use the bundled native Node path when system Node is unavailable. Browser script
 
 Limitations: manual Admin approval; no SMTP, email verification, OTP or SMS; no automated secret recovery/reissue after loss or expiry; per-source rate limits share NAT allowances and apply after request-shape validation; global locking is designed for project correctness, not high-throughput certification. No new load/usability/forced-crash acceptance result or guide sign-off is claimed. No database reset, original record deletion, fabricated commit or remote push occurred.
 ''')
- validation=f'# PermitWorks current registration validation\n\n23 November 2026. {summary}\n\nCurrent full source: backend/target-registration/surefire-reports. Current PostgreSQL registration suite: backend/target-registration-pg/surefire-reports. Frontend build: FINAL_GATE3_DELIVERABLES/evidence/registration-frontend-build-final.log. Browser: FINAL_GATE3_DELIVERABLES/evidence/registration-browser-results.json. Live V1–V10 and original-data preservation: FINAL_GATE3_DELIVERABLES/evidence/live-v10-schema.txt and record-preservation.json.\n\nEarlier 46-case H2 / 20-case PostgreSQL engine checks and CSV staging tests remain historical in review_evidence. They are not counted as additional current V10 executions. See FINAL_GATE3_DELIVERABLES/E1_TEST_CASE_REGISTER.md for every current case. No frontend unit-test command exists; build and actual Chrome checks were run. Broader NFR limits and human approval remain documented.\n'
+ validation=f'# PermitWorks current registration validation\n\n23 November 2026. {summary}\n\nCurrent full source: backend/target-registration/surefire-reports. Current PostgreSQL registration suite: backend/target-registration-pg/surefire-reports. Frontend build: docs/deliverables/gate3-registration/evidence/registration-frontend-build-final.log. Browser: docs/deliverables/gate3-registration/evidence/registration-browser-results.json. Live V1–V10 and original-data preservation: docs/deliverables/gate3-registration/evidence/live-v10-schema.txt and record-preservation.json.\n\nEarlier 46-case H2 / 20-case PostgreSQL engine checks and CSV staging tests remain historical in docs/evidence. They are not counted as additional current V10 executions. See docs/deliverables/gate3-registration/E1_TEST_CASE_REGISTER.md for every current case. No frontend unit-test command exists; build and actual Chrome checks were run. Broader NFR limits and human approval remain documented.\n'
  (ROOT/'VALIDATION.md').write_text(validation,encoding='utf-8')
  # Preserve the supplied handbook and append a clearly dated, current registration addendum.
- doc=Document(ROOT/'review_evidence/documents/SPRINT2_STUDENT_HANDBOOK_UPDATED.docx')
+ doc=Document(ROOT/'docs/evidence/documents/SPRINT2_STUDENT_HANDBOOK_UPDATED.docx')
  doc.add_page_break();doc.add_heading('E1 registration verification addendum',0)
  doc.add_paragraph('23 November 2026 | Akhil Teja | Sprint 2 Review 4 Gate 3')
  doc.add_paragraph('This addendum updates the earlier four-engine handbook with the additional guide-requested registration feature. Earlier test counts are historical; the results below supersede them for current registration validation. Human guide approval remains pending.')
@@ -208,7 +208,7 @@ Limitations: manual Admin approval; no SMTP, email verification, OTP or SMS; no 
  heading('Individual demonstration and Git evidence')
  para('Demonstrate Register, PENDING, Admin approval with APPLICANT selected despite ADMIN requested, APPROVED lookup, private password activation, correct-role login and logout. Then demonstrate a separately rejected request and visible reason. Use isolated data; keep both private credentials out of the review deck. The screenshots were captured from real Chrome. Current local branch '+branch+' at '+head[:7]+' has uncommitted working changes; no new commit or remote push is claimed.')
  heading('Evidence and remaining work')
- para('Evidence files are under FINAL_GATE3_DELIVERABLES/evidence and screenshots. The current API, test, migration, defect, RTM, implementation and individual demo registers accompany this handbook. The live application is at http://localhost:5174. Human guide review and the previously untested broader NFR acceptance tasks remain outstanding.')
+ para('Evidence files are under docs/deliverables/gate3-registration/evidence and screenshots. The current API, test, migration, defect, RTM, implementation and individual demo registers accompany this handbook. The live application is at http://localhost:5174. Human guide review and the previously untested broader NFR acceptance tasks remain outstanding.')
  doc.save(OUT/'SPRINT2_STUDENT_HANDBOOK_REGISTRATION.docx')
  print(summary);print('Review records and updated handbook written.')
 if __name__=='__main__':main()

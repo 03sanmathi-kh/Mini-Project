@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,datetime,json,os,signal,subprocess,secrets,time,re
 from local_review import config,sql,ROOT
-OUT=ROOT/'FINAL_GATE3_DELIVERABLES';EVIDENCE=OUT/'evidence';PRIVATE=OUT/'private-build'
+OUT=ROOT/'docs/deliverables/gate3-registration';EVIDENCE=OUT/'evidence';PRIVATE=OUT/'private-build'
 NODE=r'C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1119-907-0_26.1119.907.0_x64__3k8sg7r9htsxt\dependencies\node\bin\node.exe'
 def stamp():return datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
 def create_database(env,prefix):
@@ -38,7 +38,7 @@ def main():
   (PRIVATE/'demo-access.json').write_text(json.dumps({'adminEmail':'admin@permitworks.com','adminPassword':password,'uiURL':'http://localhost:5175','database':name}),encoding='utf-8')
   (EVIDENCE/'demo-processes.json').write_text(json.dumps({'backend':backend.pid,'frontend':frontend.pid,'database':name,'uiPort':5175,'apiPort':8081}),encoding='utf-8');print('Isolated demo launched; credentials stored only in ignored private-build.')
  elif args.operation=='deploy':
-  pid_file=ROOT/'review_evidence/integration/backend-process.json'
+  pid_file=ROOT/'docs/evidence/integration/backend-process.json'
   if pid_file.exists():
    pid=json.loads(pid_file.read_text())['pid']
    # Verify the exact process still belongs to this application before stopping it.

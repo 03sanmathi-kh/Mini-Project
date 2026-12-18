@@ -20,4 +20,4 @@ status,_=request('/auth/logout',{},token);assert status==200
 jar.set_cookie(old_auth_cookie)
 try:request('/auth/me');raise AssertionError('Logged-out token remained active')
 except urllib.error.HTTPError as error:assert error.code==401;results.append({'check':'Logout revocation','status':error.code})
-path=ROOT/'review_evidence/integration/live-api-smoke.json';path.write_text(json.dumps(results,indent=2),encoding='utf-8');print(json.dumps(results,indent=2))
+path=ROOT/'docs/evidence/integration/live-api-smoke.json';path.write_text(json.dumps(results,indent=2),encoding='utf-8');print(json.dumps(results,indent=2))

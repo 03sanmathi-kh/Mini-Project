@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const {chromium}=require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1119-907-0_26.1119.907.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
-const out=path.resolve('FINAL_GATE3_DELIVERABLES'),access=JSON.parse(fs.readFileSync(path.join(out,'private-build/demo-access.json'))),checks=[];
+const out=path.resolve('docs/deliverables/gate3-registration'),access=JSON.parse(fs.readFileSync(path.join(out,'private-build/demo-access.json'))),checks=[];
 (async()=>{const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});try{
  const page=await browser.newPage({viewport:{width:1440,height:1080}});page.setDefaultTimeout(60000);
  const shot=async name=>{const style=await page.addStyleTag({content:'.registration-secret,.registration-tracking,#registration-trackingCode{filter:blur(12px)}'});await page.screenshot({path:path.join(out,'screenshots',name+'.png'),fullPage:true});await style.evaluate(e=>e.remove())};
