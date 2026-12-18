@@ -25,7 +25,7 @@ def sql(env,query,database='permits',read_only=False):
  if r.returncode:raise RuntimeError(r.stderr)
  return r.stdout
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('operation',choices=['verify','backup','isolated-tests','start']);args=parser.parse_args();env=config();evidence=ROOT/'review_evidence/database';evidence.mkdir(exist_ok=True,parents=True)
+ parser=argparse.ArgumentParser();parser.add_argument('operation',choices=['verify','backup','isolated-tests','start']);args=parser.parse_args();env=config();evidence=ROOT/'docs/evidence/database';evidence.mkdir(exist_ok=True,parents=True)
  if args.operation=='verify':
   query="SELECT current_database(),current_user,version(); SELECT version,description,success FROM flyway_schema_history ORDER BY installed_rank; SELECT count(*) AS users FROM app_users; SELECT count(*) AS permits FROM permit_applications; SELECT table_name,column_name,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('auth_sessions','officer_routing','document_versions','audit_log') ORDER BY table_name,ordinal_position;"
   text=sql(env,query,read_only=True);(evidence/'live-schema.txt').write_text(text,encoding='utf-8');print(text)
@@ -47,7 +47,7 @@ def main():
   env.setdefault('ALLOWED_ORIGIN','http://localhost:5174')
   jar=ROOT/'backend/target-review/permit-engine1-1.0.0.jar'
   if not jar.exists():raise RuntimeError('Package the backend first.')
-  log=(ROOT/'review_evidence/integration/backend-startup.log').open('w',encoding='utf-8')
+  log=(ROOT/'docs/evidence/integration/backend-startup.log').open('w',encoding='utf-8')
   process=subprocess.Popen(['java.exe','-jar',str(jar)],cwd=ROOT/'backend',env=env,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-  (ROOT/'review_evidence/integration/backend-process.json').write_text(json.dumps({'pid':process.pid,'port':8080}),encoding='utf-8');print('Started backend process',process.pid)
+  (ROOT/'docs/evidence/integration/backend-process.json').write_text(json.dumps({'pid':process.pid,'port':8080}),encoding='utf-8');print('Started backend process',process.pid)
 if __name__=='__main__': main()

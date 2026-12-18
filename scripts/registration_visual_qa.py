@@ -1,7 +1,7 @@
 from pathlib import Path
 from PIL import Image,ImageOps,ImageDraw
 import pypdfium2 as pdfium
-ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'FINAL_GATE3_DELIVERABLES/private-build'
+ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'docs/deliverables/gate3-registration/private-build'
 exports=Path(r'C:/Users/thele/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/LocalCache/Roaming/Codex/web/Codex/artifact-sessions/exports/latest/e2f9c42a67bff0560dec581cab670e224d625e668181761af86ed50c0ad305b9')
 def montage(paths,destination,width=600,columns=2):
  images=[]

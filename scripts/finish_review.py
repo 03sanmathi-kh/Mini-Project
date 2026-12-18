@@ -14,11 +14,11 @@ edit('INTEGRATION.md','401 for an invalid session,','423 for locked login, 401 f
 edit('INTEGRATION.md','Reassignment deactivates the prior assignment but preserves its row.','Reassignment requires explicit confirmation and a reason, deactivates the prior assignment and preserves previous/new officer IDs. E4 owns selection/persistence; E2 advances workflow state. Completed review ownership remains visible but is excluded from unfinished workload.')
 for name in ['REVIEW_DEMO_GUIDE.md','FINAL_IMPLEMENTATION_REPORT.md','DATABASE_VERIFICATION.md','VALIDATION.md']:
  p=ROOT/name;s=p.read_text(encoding='utf-8').split('\n\nFinal live check:')[0]
- s+='\n\nFinal live check: PostgreSQL V1-V9 applied successfully, eight original users and two original permits preserved. Live API login/read/activity/logout checks passed, including reuse rejection of the revoked cookie. Browser smoke passed login, workload, reference analytics, audit and notifications with zero page errors. Screenshots hide contact identity and blur officer names. Evidence: review_evidence/database/live-schema.txt; review_evidence/integration/live-api-smoke.json and browser-smoke.json.\n'
+ s+='\n\nFinal live check: PostgreSQL V1-V9 applied successfully, eight original users and two original permits preserved. Live API login/read/activity/logout checks passed, including reuse rejection of the revoked cookie. Browser smoke passed login, workload, reference analytics, audit and notifications with zero page errors. Screenshots hide contact identity and blur officer names. Evidence: docs/evidence/database/live-schema.txt; docs/evidence/integration/live-api-smoke.json and browser-smoke.json.\n'
  if name=='REVIEW_DEMO_GUIDE.md':s+='\nCurrent running UI: http://localhost:5174 (5173 belongs to another project). Use `$env:ALLOWED_ORIGIN=\'http://localhost:5174\'` before backend start and `--port 5174` for Vite. The normal default remains 5173 when available.\n'
  p.write_text(s,encoding='utf-8')
 p=ROOT/'frontend/src/Permit.jsx';p.write_text('\n'.join(line.rstrip() for line in p.read_text(encoding='utf-8').splitlines())+'\n',encoding='utf-8')
-data=json.loads((ROOT/'review_evidence/documents/test-results.json').read_text(encoding='utf-8'))
+data=json.loads((ROOT/'docs/evidence/documents/test-results.json').read_text(encoding='utf-8'))
 viva={
  'E1_AKHIL_TECHNICAL_GUIDE.md':[
   ('How is a password checked?','BCryptPasswordEncoder uses cost 12. The app compares a candidate with the stored one-way hash; it never decrypts a password. Creation requires 8-72 UTF-8 bytes, while a bounded nonblank wrong login candidate returns 401 and counts as a failed attempt.'),
@@ -57,7 +57,7 @@ for engine in ['E1','E2','E3','E4']:
     method=case['method'];klass=case['class']
     owner='E4' if method.startswith('TC_E4') else 'E3' if method.startswith('TC_E3') or klass=='ResetScriptTest' else 'E2' if method.startswith('TC_E2') or klass=='PermitWorkflowIntegrationTest' else 'E1'
     if owner==engine:selected.append(dict(case,database=db))
- folder=ROOT/'review_evidence'/engine
+ folder=ROOT/'docs/evidence'/engine
  (folder/'test-results.json').write_text(json.dumps(selected,indent=2),encoding='utf-8')
  (folder/'README.md').write_text(f'# {engine} evidence\n\nActual test cases and execution times are in test-results.json. Commands, expected behavior and evidence paths are in FINAL_TEST_RESULTS.md. PostgreSQL cases use a separate retained test database; the operational database was not used for failure injection.\n',encoding='utf-8')
 checklist='''# Final review checklist
@@ -86,7 +86,7 @@ Unchecked items are intentionally not claimed complete. Local work remains uncom
 # Sanitize real credentials plus transient JWT/CSRF/test-password values in text evidence.
 private=config();secret_values=[private[k] for k in ['DB_PASSWORD','JWT_SECRET','ADMIN_PASSWORD'] if private.get(k)]
 redactions=0
-for p in (ROOT/'review_evidence').rglob('*'):
+for p in (ROOT/'docs/evidence').rglob('*'):
  if p.suffix not in {'.txt','.log','.json','.md'} or not p.is_file():continue
  text=p.read_text(encoding='utf-8',errors='replace');before=text
  for secret in secret_values:
@@ -97,11 +97,11 @@ for p in (ROOT/'review_evidence').rglob('*'):
  text=re.sub(r'(?i)((?:X-)?XSRF-TOKEN[=:]\s*\[?)[A-Za-z0-9_-]{20,}',r'\1[CSRF_REDACTED]',text)
  if text!=before:p.write_text(text,encoding='utf-8');redactions+=1
 git=lambda *args:subprocess.run(['git',*args],cwd=ROOT,capture_output=True,text=True).stdout
-(ROOT/'review_evidence/git/final-status.txt').write_text(git('status','--short'),encoding='utf-8')
-(ROOT/'review_evidence/git/final-diff-stat.txt').write_text(git('diff','--stat'),encoding='utf-8')
-(ROOT/'GIT_EVIDENCE.md').write_text('# PermitWorks Git evidence\n\nBranch '+git('branch','--show-current').strip()+'; initial and current HEAD '+git('rev-parse','HEAD').strip()+'. Original history preserved. New work is not committed; no authorship or remote push is invented. Pre-existing patch is ignored/private.\n\nRecent all-ref history:\n\n```text\n'+git('log','--all','-4','--format=%h %ad %s','--date=short')+'```\n\nFinal status and tracked diff summaries: review_evidence/git/final-status.txt and final-diff-stat.txt.\n',encoding='utf-8')
+(ROOT/'docs/evidence/git/final-status.txt').write_text(git('status','--short'),encoding='utf-8')
+(ROOT/'docs/evidence/git/final-diff-stat.txt').write_text(git('diff','--stat'),encoding='utf-8')
+(ROOT/'GIT_EVIDENCE.md').write_text('# PermitWorks Git evidence\n\nBranch '+git('branch','--show-current').strip()+'; initial and current HEAD '+git('rev-parse','HEAD').strip()+'. Original history preserved. New work is not committed; no authorship or remote push is invented. Pre-existing patch is ignored/private.\n\nRecent all-ref history:\n\n```text\n'+git('log','--all','-4','--format=%h %ad %s','--date=short')+'```\n\nFinal status and tracked diff summaries: docs/evidence/git/final-status.txt and final-diff-stat.txt.\n',encoding='utf-8')
 manifest={}
-for name in ['backend/target-review/permit-engine1-1.0.0.jar','review_evidence/documents/SPRINT2_STUDENT_HANDBOOK_UPDATED.docx','review_evidence/documents/SPRINT2_REVIEW_PRESENTATION_v9.pptx','reference_data/summary.json']:
+for name in ['backend/target-review/permit-engine1-1.0.0.jar','docs/evidence/documents/SPRINT2_STUDENT_HANDBOOK_UPDATED.docx','docs/evidence/documents/SPRINT2_REVIEW_PRESENTATION_v9.pptx','reference_data/summary.json']:
  p=ROOT/name;manifest[name]={'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
-(ROOT/'review_evidence/integration/deliverable-checksums.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+(ROOT/'docs/evidence/integration/deliverable-checksums.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
 print('Final reports/evidence updated. Text evidence files sanitized:',redactions)

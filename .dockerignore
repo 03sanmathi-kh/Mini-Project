@@ -10,6 +10,5 @@ backups
 .m2
 .test-m2
 backend/.test-m2
-FINAL_GATE3_DELIVERABLES
-review_evidence
+docs
 **/__pycache__

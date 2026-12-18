@@ -3,7 +3,7 @@ from pathlib import Path
 import copy, hashlib, json, re, subprocess, zipfile, xml.etree.ElementTree as E
 from lxml import etree as L
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'review_evidence/documents';OUT.mkdir(exist_ok=True,parents=True)
+OUT=ROOT/'docs/evidence/documents';OUT.mkdir(exist_ok=True,parents=True)
 def write(name,text): (ROOT/name).write_text(text.strip()+'\n',encoding='utf-8')
 def read(p):return p.read_text(encoding='utf-8',errors='replace')
 def tests(directory):
@@ -89,7 +89,7 @@ rtm=[
  ('NFR-07','Referential integrity','E3','Flyway FK constraints','Persistence','TC_E3_02; live schema validation','PASS','PostgreSQL and H2 invalid-reference checks'),
  ('NFR-08','Notification timing and fallback','E2','NotificationService','/api/notifications','TC_E2_03','PARTIAL','Synchronous local persistence verified; external timing not measured'),
 ]
-write('REQUIREMENTS_TRACEABILITY_MATRIX.md','# PermitWorks requirements traceability\n\nLabels below paraphrase the supplied handbook and Gate 2 deck. The complete original Gate 1 wording was not supplied; no new acceptance criteria are invented. Engine ownership is unchanged. Evidence: FINAL_TEST_RESULTS.md, review_evidence/database/postgresql-engine-tests.log, integration logs and staging test log.\n\n| ID | Requirement | Engine | Code | API | Test | Status | Limitations |\n|---|---|---|---|---|---|---|---|\n'+'\n'.join('| '+' | '.join(r)+' |' for r in rtm))
+write('REQUIREMENTS_TRACEABILITY_MATRIX.md','# PermitWorks requirements traceability\n\nLabels below paraphrase the supplied handbook and Gate 2 deck. The complete original Gate 1 wording was not supplied; no new acceptance criteria are invented. Engine ownership is unchanged. Evidence: FINAL_TEST_RESULTS.md, docs/evidence/database/postgresql-engine-tests.log, integration logs and staging test log.\n\n| ID | Requirement | Engine | Code | API | Test | Status | Limitations |\n|---|---|---|---|---|---|---|---|\n'+'\n'.join('| '+' | '.join(r)+' |' for r in rtm))
 defects=[
  ('D-00','Application could not compile','Stray trailing 0 after PermitApplication','Removed invalid token','baseline-backend.log','Compile and full verify passed'),
  ('D-01','Handbook reports expired JWT produced 401 instead of 403','Token issuance used test Clock; decoder used wall clock','JWT timestamp validator now uses the same injected Clock','Source finding; earlier 401 log was not supplied','All five support tests pass, including Applicant 403'),
@@ -98,11 +98,11 @@ defects=[
  ('D-04','Idle timeout removed from code','Absolute-only sessions diverged from approved design','Additive V6 restores last_activity; explicit mutation activity; GET polling does not refresh','Preserved initial patch and source audit','Boundary/activity/absolute tests pass'),
  ('D-05','JPA context failed: missing application_versions.zone','Snapshot entity gained zone without migration column','Added snapshot zone to new V7 before live migration','iteration-2.log','Schema validation and engine tests pass'),
  ('D-06','11 security assertions failed on JWT expiry precision','JWT NumericDate uses seconds, test expected fractions','Use a fixed whole-second controlled test instant','iteration-3.log','Full security regression passes'),
- ('D-07','Live mutation returned 403 after CSRF cookie rotation','Frontend cached only the initial CSRF token','Read current XSRF cookie for each mutation; fetch when missing','review_evidence/defects/live-csrf-before-fix.log','Live API activity/logout and browser smoke retested'),
- ('D-08','Four historical completed review assignments counted as unfinished','New completion flag default did not reflect existing current-round reviews','Additive V9 backfills from review-round evidence and terminal state','review_evidence/database/legacy-workload-before.txt','TC_E3_09; live post-migration workload evidence'),
+ ('D-07','Live mutation returned 403 after CSRF cookie rotation','Frontend cached only the initial CSRF token','Read current XSRF cookie for each mutation; fetch when missing','docs/evidence/defects/live-csrf-before-fix.log','Live API activity/logout and browser smoke retested'),
+ ('D-08','Four historical completed review assignments counted as unfinished','New completion flag default did not reflect existing current-round reviews','Additive V9 backfills from review-round evidence and terminal state','docs/evidence/database/legacy-workload-before.txt','TC_E3_09; live post-migration workload evidence'),
 ]
-write('DEFECT_RETEST_REPORT.md','# PermitWorks defects and retests\n\nOriginal runtime failures are retained in review_evidence/defects or integration logs. Historical handbook failures are explicitly separated from reproduced failures. No failed test was removed to obtain a green run. Fixes are uncommitted working-tree changes.\n\n| ID | Failure | Root cause | Correction | Original evidence | Retest |\n|---|---|---|---|---|---|\n'+'\n'.join('| '+' | '.join(d)+' |' for d in defects)+'\n\nRetest commands: `mvn -B -Dpermit.build.directory=target-review verify`; `python scripts/local_review.py isolated-tests`; `python -m unittest discover -s scripts -p test_stage_reference.py -v`. Test-level execution times and outcomes are in FINAL_TEST_RESULTS.md. Local target cleanup stalled, so the configurable target-review output directory avoids stale generated classes without changing application behavior.')
-livefile=ROOT/'review_evidence/database/live-schema.txt'
+write('DEFECT_RETEST_REPORT.md','# PermitWorks defects and retests\n\nOriginal runtime failures are retained in docs/evidence/defects or integration logs. Historical handbook failures are explicitly separated from reproduced failures. No failed test was removed to obtain a green run. Fixes are uncommitted working-tree changes.\n\n| ID | Failure | Root cause | Correction | Original evidence | Retest |\n|---|---|---|---|---|---|\n'+'\n'.join('| '+' | '.join(d)+' |' for d in defects)+'\n\nRetest commands: `mvn -B -Dpermit.build.directory=target-review verify`; `python scripts/local_review.py isolated-tests`; `python -m unittest discover -s scripts -p test_stage_reference.py -v`. Test-level execution times and outcomes are in FINAL_TEST_RESULTS.md. Local target cleanup stalled, so the configurable target-review output directory avoids stale generated classes without changing application behavior.')
+livefile=ROOT/'docs/evidence/database/live-schema.txt'
 write('DATABASE_VERIFICATION.md',f'''# PermitWorks database verification
 
 Baseline live database: PostgreSQL 17.11, localhost:5432/permits, trusted existing IntelliJ configuration. The existing runtime uses the postgres superuser; it should use a dedicated least-privilege runtime role before deployment. Credentials were not printed. Baseline: eight users, two permits, Flyway V1-V5 successful.
@@ -111,9 +111,9 @@ Backup: ignored backups/permits-before-sprint2-20261123-200131.dump, 52,284 byte
 
 V5 was already applied and is preserved unchanged. V6 backfills null last_activity from created_at and restores NOT NULL. Existing dormant sessions can require fresh login. V7 adds routing, notification, audit/document records and snapshot zone. V8 installs PostgreSQL append-only UPDATE/DELETE/TRUNCATE guards for audit_log, workflow_history and document_versions. V9 derives finished assignment flags from existing current-round reviews or terminal permits, preserving reopened-round work and all historical records. H2 deliberately skips PostgreSQL-specific trigger syntax.
 
-Isolated PostgreSQL result: {len(pg)} tests, {g['PASS']} pass, {g['FAIL']} fail, {g['SKIP']} skip. Migration history V1-V9 and zero orphan assignments are recorded in review_evidence/database/isolated-integrity.txt. Test database names are retained in isolated-database.txt; no original records were used as failure-injection fixtures.
+Isolated PostgreSQL result: {len(pg)} tests, {g['PASS']} pass, {g['FAIL']} fail, {g['SKIP']} skip. Migration history V1-V9 and zero orphan assignments are recorded in docs/evidence/database/isolated-integrity.txt. Test database names are retained in isolated-database.txt; no original records were used as failure-injection fixtures.
 
-Live verification output: {'review_evidence/database/live-schema.txt' if livefile.exists() else 'PENDING final packaged backend startup and live recheck; do not claim migrated yet'}.
+Live verification output: {'docs/evidence/database/live-schema.txt' if livefile.exists() else 'PENDING final packaged backend startup and live recheck; do not claim migrated yet'}.
 
 Reference data is staged separately in ignored reference_data/reference.sqlite. Password hashes, personal names/emails/addresses and document paths are excluded. Status mappings retain ambiguous REFERENCE categories; Inspection Officer is quarantined. Original ZIP SHA-256: {csv['archiveSha256']}. Provenance remains unverified. See reference_data/summary.json and invalid_records.json for counts and reasons.
 
@@ -207,7 +207,7 @@ React retains the existing design and adds workload/routing, queue/retry, notifi
 
 {summary}
 
-Additional checks: frontend production build passed; three staging tests passed. Genuine failure/retest logs are retained and sanitized. Final live schema/row-preservation output and browser/API smoke results belong under review_evidence/database and integration; inspect those files before claiming live readiness. Handbook and review presentation are editable copies under review_evidence/documents; original Downloads files are preserved.
+Additional checks: frontend production build passed; three staging tests passed. Genuine failure/retest logs are retained and sanitized. Final live schema/row-preservation output and browser/API smoke results belong under docs/evidence/database and integration; inspect those files before claiming live readiness. Handbook and review presentation are editable copies under docs/evidence/documents; original Downloads files are preserved.
 
 Remaining limitations: actual routing/SLA choices and API/schema evolution need guide approval; no real SMS delivery, 50-user load certification, human usability study or forced-crash recovery/10-second certification; file magic/size checks do not replace malware scanning. Document bytes are stored as base64 in the protected database for this prototype. Local runtime currently uses a superuser and should use a dedicated restricted role before deployment. H2 does not exercise PostgreSQL trigger syntax. The old destructive demo-reset script conflicts with append-only protections and must not be used on the migrated database; use an isolated demonstration database instead.
 
@@ -219,10 +219,10 @@ write('VALIDATION.md',f'''# PermitWorks validation record
 
 Commands and evidence:
 
-- `mvn -B -Dpermit.build.directory=target-review verify`: review_evidence/integration/final-v9-verify.log. Executable jar: backend/target-review/permit-engine1-1.0.0.jar.
-- `python scripts/local_review.py isolated-tests`: review_evidence/database/postgresql-engine-tests.log; actual PostgreSQL 17.11 in a separate retained database, V1-V9.
-- Native bundled Node `node_modules/vite/bin/vite.js build --configLoader runner`: review_evidence/integration/frontend-final-build.log; 91 modules.
-- `python -m unittest discover -s scripts -p test_stage_reference.py -v`: review_evidence/database/staging-tests.log; three passed.
+- `mvn -B -Dpermit.build.directory=target-review verify`: docs/evidence/integration/final-v9-verify.log. Executable jar: backend/target-review/permit-engine1-1.0.0.jar.
+- `python scripts/local_review.py isolated-tests`: docs/evidence/database/postgresql-engine-tests.log; actual PostgreSQL 17.11 in a separate retained database, V1-V9.
+- Native bundled Node `node_modules/vite/bin/vite.js build --configLoader runner`: docs/evidence/integration/frontend-final-build.log; 91 modules.
+- `python -m unittest discover -s scripts -p test_stage_reference.py -v`: docs/evidence/database/staging-tests.log; three passed.
 - Live database and browser smoke records are linked from DATABASE_VERIFICATION.md and FINAL_IMPLEMENTATION_REPORT.md.
 
 PASS applies to recorded assertions only. H2 is not used as proof of live PostgreSQL behavior. SMS is mocked. Crash recovery, 50-user load and human usability remain unverified. See FINAL_TEST_RESULTS.md for per-case outcomes and execution times.
@@ -273,7 +273,7 @@ for row,r in zip(cellrows(11)[1:],cases+pg):
  prefix=r['method'][:10]
  requirement='FR-03' if prefix.startswith('TC_E4') else 'NFR-05/07' if prefix.startswith('TC_E3') else 'FR-04/08/09' if prefix.startswith('TC_E2') else 'FR-01' if r['class']=='SecurityIntegrationTest' else 'Extra' if r['class'] in ['SupportIntegrationTest','ResetScriptTest'] else 'NFR-02' if r['class']=='AccessPolicyTest' else 'FR-02-08'
  settext(row.findall('w:tc',NS)[1],requirement+' / '+r['database'])
-table(12,[['H2 full suite','mvn -B -Dpermit.build.directory=target-review verify','review_evidence/integration/final-v9-verify.log','23/11/2026; working tree'],['PostgreSQL engines','python scripts/local_review.py isolated-tests','review_evidence/database/postgresql-engine-tests.log','23/11/2026; isolated database'],['Frontend and staging','Native Vite build; Python unittest','frontend-final-build.log; staging-tests.log','23/11/2026'],['Per-test register','Surefire XML results extracted','FINAL_TEST_RESULTS.md; documents/test-results.json','Actual outcomes and elapsed seconds'],['Browser/live check','See integration and database evidence','API/browser smoke and live-schema records','No original permit edited']])
+table(12,[['H2 full suite','mvn -B -Dpermit.build.directory=target-review verify','docs/evidence/integration/final-v9-verify.log','23/11/2026; working tree'],['PostgreSQL engines','python scripts/local_review.py isolated-tests','docs/evidence/database/postgresql-engine-tests.log','23/11/2026; isolated database'],['Frontend and staging','Native Vite build; Python unittest','frontend-final-build.log; staging-tests.log','23/11/2026'],['Per-test register','Surefire XML results extracted','FINAL_TEST_RESULTS.md; documents/test-results.json','Actual outcomes and elapsed seconds'],['Browser/live check','See integration and database evidence','API/browser smoke and live-schema records','No original permit edited']])
 table(13,[[d[0],d[1],d[2]+'; '+d[3],'Working tree, not committed',d[5]] for d in defects])
 table(14,[['E1','Authentication, authorization, lockout and sessions tested','HTTPS deployment check remains','50-user load not measured','Guide review and individual rehearsal'],['E2','Lifecycle, correction, inbox and incomplete inspection tested','External SMS mocked','External notification timing','Guide approval for API/state evolution'],['E3','Rollback, concurrent writes, FK, documents and audit tested','Superuser protection not claimed','Crash recovery and 10-second target','Restricted runtime DB role before deployment'],['E4','Heap allocation, queue, overrides, deadlines and reports tested','SLA is unset unless configured','Actual business routing/SLA choices need approval','Guide approval and individual rehearsal']])
 table(15,[[r[0],r[2]+': '+r[3],r[5],r[6],r[7]] for r in rtm])
@@ -285,7 +285,7 @@ for para in doc.findall('.//w:body/w:p',NS):
  if text.startswith('Full suite:') or text.startswith('Retest of TC-X-04') or text.startswith('Full log:'):
   if summary_written:para.getparent().remove(para)
   else:settext(para,summary+' See FINAL_TEST_RESULTS.md and retained logs.');summary_written=True
- elif 'Sprint2_test_evidence.txt' in text:settext(para,'Current evidence: FINAL_TEST_RESULTS.md; DEFECT_RETEST_REPORT.md; review_evidence/integration and database. Earlier referenced logs were not supplied locally.')
+ elif 'Sprint2_test_evidence.txt' in text:settext(para,'Current evidence: FINAL_TEST_RESULTS.md; DEFECT_RETEST_REPORT.md; docs/evidence/integration and database. Earlier referenced logs were not supplied locally.')
  elif 'SupportIntegrationTest.fix.patch' in text:settext(para,'Current correction is in source; see shared-Clock JWT validator and support retest evidence. No new commit claimed.')
  elif 'Repository paths above' in text:settext(para,'Source paths above refer to current working-tree implementation. HEAD 41d92ea is preserved; new changes are not committed.')
  elif text.startswith('Gate 2 handbook 4.22'):settext(para,'Current readiness: ENGINE_READINESS.md and individual technical guides. Earlier E4 Not started wording is superseded by tested implementation.')

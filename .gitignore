@@ -1,42 +1,57 @@
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
-backend/.idea/
-*.dump
-*.backup
-review_evidence/integration/backend-process.json
-review_evidence/integration/frontend-process.json
-review_evidence/integration/public-hosting.json
-FINAL_GATE3_DELIVERABLES/evidence/demo-processes.json
+
+# Build output
 backend/target/
-backend/target-review/
-backend/target-pg-review/
-backend/target-registration/
-backend/target-registration-pg/
-scripts/__pycache__/
-review_evidence/documents/deck-build/
-review_evidence/documents/source-render/
-review_evidence/documents/handbook-render/
-review_evidence/documents/handbook-final-render/
-review_evidence/documents/handbook-v9-render/
-review_evidence/documents/source-handbook.pdf
-review_evidence/documents/handbook-render.pdf
-review_evidence/documents/slides-montage.png
+backend/target-*/
 frontend/node_modules/
 frontend/dist/
-*.log
-backups/
-FINAL_GATE3_DELIVERABLES/private-build/
-reference_data/*.sqlite*
-review_evidence/git/preexisting-changes.patch
+**/__pycache__/
+*.pyc
 
-backend/target-reg/
-backend/target-modern/
-backend/target-modern-pg/
-uploads/
-backend/uploads/
-
-# Local Maven caches (never commit)
+# Local Maven caches
 .m2/
 .test-m2/
 backend/.test-m2/
+
+# IDE
+.idea/
+backend/.idea/
+.vscode/
+
+# Runtime data, logs and database dumps
+uploads/
+backend/uploads/
+backups/
+*.log
+*.dump
+*.backup
+reference_data/*.sqlite*
+
+# Local process/tunnel state written by helper scripts
+docs/evidence/integration/backend-process.json
+docs/evidence/integration/frontend-process.json
+docs/evidence/integration/public-hosting.json
+docs/deliverables/gate3-registration/evidence/demo-processes.json
+
+# Private build scratch and intermediate document renders
+docs/deliverables/gate3-registration/private-build/
+docs/evidence/documents/deck-build/
+docs/evidence/documents/*-render/
+docs/evidence/documents/*.pdf
+docs/evidence/documents/*.pptx
+docs/evidence/documents/*.docx
+docs/evidence/documents/slides-montage.png
+docs/evidence/git/
+docs/evidence/integration/deck-validation.json
+docs/evidence/integration/deck-validation-v9.json
+docs/evidence/integration/deck-validation-registration.json
+docs/deliverables/gate3-registration/evidence/*-git-status.txt
+docs/deliverables/gate3-registration/evidence/final-artifact-hashes.json
+docs/evidence/integration/deliverable-checksums.json
+
+# Old folder names (before the docs/ reorganization)
+FINAL_GATE3_DELIVERABLES/
+review_evidence/

@@ -1,7 +1,7 @@
 """Redact transient credentials from diagnostic text without changing test outcomes."""
 from pathlib import Path
 import re
-root=Path(__file__).resolve().parents[1]/'FINAL_GATE3_DELIVERABLES/evidence'
+root=Path(__file__).resolve().parents[1]/'docs/deliverables/gate3-registration/evidence'
 for p in root.glob('*.log'):
  original=p.read_text(encoding='utf-8',errors='replace');s=original
  s=re.sub(r'("(?:activationSecret|trackingCode|newPassword|confirmPassword|password)"\s*:\s*")[^"]*(")',r'\1[REDACTED]\2',s,flags=re.I)
