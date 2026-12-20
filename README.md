@@ -1,5 +1,7 @@
 # PermitWorks
 
+**Live demo:** [https://permitworks.onrender.com](https://permitworks.onrender.com). It runs on a free plan, so the first visit after a quiet spell can take about a minute to load.
+
 An online building-permit system that takes an application from submission through review, approval, payment and final inspection, with every step tracked and every user limited to what their role allows.
 
 ## Team
