@@ -23,7 +23,6 @@ public class AuthService {
   if(found.isEmpty()){encoder.matches(input.password(),dummyHash);return new LoginResult(null,null,"Invalid email or password.");}
   AppUser u=found.get();
   if(u.locked)return new LoginResult(null,null,"Account locked. Contact your administrator to unlock it.");
-  if(u.activationPending)return new LoginResult(null,null,"Account activation is required before signing in.");
   if(!u.enabled)return new LoginResult(null,null,"Account disabled. Contact your administrator.");
   if(!Passwords.valid(input.password())||!encoder.matches(input.password(),u.passwordHash)){
    u.failedAttempts++; u.locked=u.failedAttempts>=5;u.updatedAt=clock.instant();
@@ -44,7 +43,7 @@ public class AuthService {
   try{userId=Long.valueOf(token.getSubject());sid=UUID.fromString(token.getId());}catch(Exception e){return null;}
   // Always lock user before session, matching admin operations and avoiding lock inversion.
   AppUser u=users.lockById(userId).orElse(null);
-  if(u==null||!u.enabled||u.locked||u.activationPending)return null;
+  if(u==null||!u.enabled||u.locked)return null;
   AuthSession s=sessions.lockById(sid).orElse(null); Instant now=clock.instant();
   if(s==null||!s.userId.equals(u.id)||s.revoked)return null;
   if(!now.isBefore(s.expiresAt)||!now.isBefore(s.lastActivity.plusSeconds(AuthSession.IDLE_TIMEOUT_SECONDS))){s.revoked=true;log.info("Session rejected: absolute lifetime expired.");return null;}

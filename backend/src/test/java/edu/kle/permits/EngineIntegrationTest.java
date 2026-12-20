@@ -89,11 +89,11 @@ class EngineIntegrationTest {
  }
  @Test void TC_E3_02_foreignKeysRejectAllRelevantInvalidReferences(){
   String[] sql={
-   "UPDATE applications SET applicant_id=-999 WHERE application_id=?",
+   "UPDATE applications SET user_id=-999 WHERE application_id=?",
    "INSERT INTO assignments(application_id,assignment_type,officer_id,assigned_by,assigned_at,active) VALUES (?,'PERMIT_REVIEWER',-999,-999,CURRENT_TIMESTAMP,TRUE)",
-   "INSERT INTO payments(application_id,amount,payment_status,recorded_by,payment_date,applicant_id) VALUES (?,10,'PAID',-999,CURRENT_TIMESTAMP,-999)",
+   "INSERT INTO payments(application_id,amount,payment_status,recorded_by,payment_date,user_id) VALUES (?,10,'PAID',-999,CURRENT_TIMESTAMP,-999)",
    "INSERT INTO application_reviews(application_id,review_type,reviewer_id,recommendation,review_date,review_round) VALUES (?,'TECHNICAL',-999,'APPROVE',CURRENT_TIMESTAMP,1)",
-   "INSERT INTO inspections(application_id,officer_id,inspection_type,scheduled_date,result,final_inspection,created_at,updated_at) VALUES (?,-999,'Final',CURRENT_DATE,'SCHEDULED',TRUE,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)"};
+   "INSERT INTO inspections(application_id,inspector_id,inspection_type,scheduled_date,result,final_inspection,created_at,updated_at) VALUES (?,-999,'Final',CURRENT_DATE,'SCHEDULED',TRUE,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)"};
   Long id=ready();for(String statement:sql)assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->new TransactionTemplate(transactions).execute(s->{jdbc.update(statement,id);return null;}));
   assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->new TransactionTemplate(transactions).execute(s->{jdbc.update("INSERT INTO assignments(application_id,assignment_type,officer_id,assigned_by,assigned_at,active) VALUES (-999,'PERMIT_REVIEWER',?,?,CURRENT_TIMESTAMP,TRUE)",reviewer.id,department.id);return null;}));
  }

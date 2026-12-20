@@ -34,7 +34,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
  // Real current time: JWT expiry is validated against the system clock.
  final Instant now=Instant.now().truncatedTo(ChronoUnit.SECONDS);static final AtomicInteger address=new AtomicInteger();static final AtomicInteger seq=new AtomicInteger();
  static final String REG_PASSWORD="RegisterMe#2026",LOGIN_PASSWORD="LoginPass#9876",MEMBER_PASSWORD="ExistingMember#1";AppUser admin,member;
- @BeforeEach void setup(){when(clock.instant()).thenReturn(now);admin=users.findByEmail("admin@permitworks.com").orElseThrow();admin.enabled=true;admin.activationPending=false;admin.locked=false;admin.failedAttempts=0;users.save(admin);member=users.findByEmail("registration-existing@permitworks.com").orElseGet(()->users.save(new AppUser("Existing Member","registration-existing@permitworks.com","existing-registration@example.test",encoder.encode(MEMBER_PASSWORD),Role.APPLICANT)));member.enabled=true;member.activationPending=false;member.locked=false;member.failedAttempts=0;member.role=Role.APPLICANT;users.save(member);}
+ @BeforeEach void setup(){when(clock.instant()).thenReturn(now);admin=users.findByEmail("admin@permitworks.com").orElseThrow();admin.enabled=true;admin.locked=false;admin.failedAttempts=0;users.save(admin);member=users.findByEmail("registration-existing@permitworks.com").orElseGet(()->users.save(new AppUser("Existing Member","registration-existing@permitworks.com","existing-registration@example.test",encoder.encode(MEMBER_PASSWORD),Role.APPLICANT)));member.enabled=true;member.locked=false;member.failedAttempts=0;member.role=Role.APPLICANT;users.save(member);}
  String email(){return "applicant-"+UUID.randomUUID()+"@example.test";}
  String loginEmail(){return "pw-user-"+seq.incrementAndGet()+"-"+UUID.randomUUID().toString().substring(0,8)+"@permitworks.com";}
  String ip(){int n=address.incrementAndGet();return "10.72."+(n/250)+"."+(n%250+1);}
@@ -93,14 +93,13 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
   String personal=email(),login=loginEmail();Long id=submit(personal,"PERMIT_REVIEWER");long before=users.count();Cookie adminCookie=adminToken();
   mvc.perform(postJson("/api/admin/registrations/"+id+"/approve",approval("PERMIT_REVIEWER",login,LOGIN_PASSWORD),ip()).cookie(adminCookie)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED")).andExpect(jsonPath("$.loginEmail").value(login)).andExpect(jsonPath("$.registrationPasswordHash").doesNotExist());
   RegistrationRequest r=requests.findById(id).orElseThrow();assertEquals(RegistrationStatus.APPROVED,r.status);assertNotNull(r.userId);assertEquals(before+1,users.count());
-  AppUser u=users.findById(r.userId).orElseThrow();assertEquals(login,u.email);assertEquals(Role.PERMIT_REVIEWER,u.role);assertTrue(u.enabled);assertFalse(u.activationPending);assertNull(u.personalContactEmail);
+  AppUser u=users.findById(r.userId).orElseThrow();assertEquals(login,u.email);assertEquals(Role.PERMIT_REVIEWER,u.role);assertTrue(u.enabled);assertNull(u.personalContactEmail);
   assertTrue(u.passwordHash.startsWith("$2"));assertTrue(encoder.matches(LOGIN_PASSWORD,u.passwordHash));assertFalse(encoder.matches(REG_PASSWORD,u.passwordHash));assertNotEquals(r.registrationPasswordHash,u.passwordHash);
   assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE entity_type='registration' AND entity_id=? AND action='REGISTRATION_APPROVED'",Long.class,id));
   checkStatus(personal,REG_PASSWORD).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED")).andExpect(jsonPath("$.loginEmail").doesNotExist()).andExpect(jsonPath("$.loginPassword").doesNotExist());
   checkStatus(personal,"Wrong#Pass2026").andExpect(status().isUnauthorized()).andExpect(jsonPath("$.loginPassword").doesNotExist());
-  RegistrationRequest sealed=requests.findById(id).orElseThrow();assertNull(sealed.sealedLoginPassword);
-  for(String col:List.of("credential_public_key","credential_private_key_enc","sealed_login_password","registration_password_hash"))assertFalse(String.valueOf(jdbc.queryForObject("SELECT "+col+" FROM registration_requests WHERE registration_id=?",String.class,id)).contains(LOGIN_PASSWORD));
-  assertNull(sealed.credentialPrivateKeyEnc);
+  RegistrationRequest stored=requests.findById(id).orElseThrow();assertNotNull(stored.registrationPasswordHash);
+  for(String col:List.of("registration_password_hash"))assertFalse(String.valueOf(jdbc.queryForObject("SELECT "+col+" FROM registration_requests WHERE registration_id=?",String.class,id)).contains(LOGIN_PASSWORD));
   Cookie token=login(login,LOGIN_PASSWORD);
   mvc.perform(get("/api/auth/me").cookie(token)).andExpect(status().isOk()).andExpect(jsonPath("$.role").value("PERMIT_REVIEWER")).andExpect(jsonPath("$.email").value(login));
   mvc.perform(get("/api/permits/dashboard").cookie(token)).andExpect(status().isOk());

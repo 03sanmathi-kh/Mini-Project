@@ -24,7 +24,6 @@ public class AdminService {
  @Transactional public Dtos.UserView update(Long id,Dtos.UpdateUser d,Long actor){
   registrationIdentity.lock();
   AppUser u=users.lockById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found."));
-  if(u.activationPending&&d.enabled())throw new ResponseStatusException(HttpStatus.CONFLICT,"Pending accounts must complete private activation before being enabled.");
   if(d.personalContactEmail()!=null&&!d.personalContactEmail().isBlank())registrationIdentity.available(PermitEmails.normalizePersonal(d.personalContactEmail()),id,null);
   if(id.equals(actor)&&(!d.enabled()||d.role()!=Role.ADMIN))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"You cannot disable yourself or remove your own Admin role.");
   boolean revoke=u.role!=d.role()||u.enabled!=d.enabled();
@@ -39,7 +38,6 @@ public class AdminService {
  }
  @Transactional public Dtos.UserView enable(Long id,Long actor){
   AppUser u=users.lockById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found."));
-  if(u.activationPending)throw new ResponseStatusException(HttpStatus.CONFLICT,"Pending accounts must complete private activation before being enabled.");
   u.enabled=true;u.updatedAt=Instant.now();sessions.revokeForUser(id);
   events.save(new SecurityEvent(actor,"ACCOUNT_ENABLED",id));return Dtos.UserView.of(u);
  }

@@ -14,8 +14,8 @@ enum InspectionResult {SCHEDULED,PASSED,FAILED,COULD_NOT_COMPLETE}
 @Entity @Table(name="applications")
 class PermitRecord {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="application_id") Long id;
- String permitNumber;
- @Column(nullable=false) Long applicantId;
+ @Column(name="permit_no") String permitNumber;
+ @Column(name="user_id",nullable=false) Long applicantId;
  String projectTitle;String permitType;String propertyAddress;String zone="UNZONED";
  Long propertyId;String workType;String applicationType;BigDecimal totalFee=BigDecimal.ZERO;Instant issueDate;Long processingTime;String reviewType;String resultDescription;String decisionReason;
  @Column(length=2000) String constructionDescription;
@@ -47,11 +47,11 @@ class PermitRecord {
  protected CorrectionRequest(){} CorrectionRequest(PermitRecord p,AppUser actor,String note,Instant now){applicationId=p.id;requestedBy=actor.id;requestingRole=actor.role;remarks=note;requestedAt=now;reviewRound=p.reviewRound;}
 }
 @Entity @Table(name="payments") class PaymentRecord {
- @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="payment_id") Long id;Long applicationId;Long applicantId;@Column(name="amount") BigDecimal feeAmount;@Enumerated(EnumType.STRING)PaymentStatus paymentStatus;@Column(name="transaction_id") String paymentReference;Long recordedBy;@Column(name="payment_date") Instant recordedAt;
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="payment_id") Long id;Long applicationId;@Column(name="user_id") Long applicantId;@Column(name="amount") BigDecimal feeAmount;@Enumerated(EnumType.STRING)PaymentStatus paymentStatus;@Column(name="transaction_id") String paymentReference;Long recordedBy;@Column(name="payment_date") Instant recordedAt;
  protected PaymentRecord(){}
 }
 @Entity @Table(name="inspections") class InspectionRecord {
- @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="inspection_id") Long id;Long applicationId;@Column(name="officer_id") Long inspectorId;String inspectionType;LocalDate scheduledDate;LocalDate conductedDate;@Column(length=2000,name="remarks") String observations;@Enumerated(EnumType.STRING)InspectionResult result;boolean finalInspection;@Column(name="reinspection_required") boolean reinspectionRequested;Instant createdAt;Instant updatedAt;
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="inspection_id") Long id;Long applicationId;@Column(name="inspector_id") Long inspectorId;String inspectionType;LocalDate scheduledDate;LocalDate conductedDate;@Column(length=2000,name="remarks") String observations;@Enumerated(EnumType.STRING)InspectionResult result;boolean finalInspection;@Column(name="reinspection_required") boolean reinspectionRequested;Instant createdAt;Instant updatedAt;
  protected InspectionRecord(){}
 }
 @Entity @Table(name="workflow_history") class WorkflowHistory {

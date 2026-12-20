@@ -22,9 +22,9 @@ class MigrationUpgradeTest {
   Flyway.configure().dataSource(url,"sa","").load().migrate();
   assertEquals("Preserved project",j.queryForObject("SELECT project_title FROM applications WHERE application_id=71",String.class));
   assertEquals(content,j.queryForObject("SELECT content_base64 FROM documents WHERE document_id=81",String.class));
-  assertEquals(hash,j.queryForObject("SELECT password_hash FROM applicants WHERE applicant_id=1",String.class));
-  assertEquals(1L,j.queryForObject("SELECT applicant_id FROM payments WHERE payment_id=91",Long.class));
+  assertEquals(hash,j.queryForObject("SELECT password_hash FROM users WHERE user_id=1",String.class));
+  assertEquals(1L,j.queryForObject("SELECT user_id FROM payments WHERE payment_id=91",Long.class));
   assertNull(j.queryForObject("SELECT street_number FROM properties WHERE property_id=(SELECT property_id FROM applications WHERE application_id=71)",String.class));
-  assertEquals(19,j.queryForObject("SELECT COUNT(*) FROM \"flyway_schema_history\" WHERE \"success\"=TRUE AND \"version\" IS NOT NULL",Integer.class));
+  assertEquals(21,j.queryForObject("SELECT COUNT(*) FROM \"flyway_schema_history\" WHERE \"success\"=TRUE AND \"version\" IS NOT NULL",Integer.class));
  }
 }

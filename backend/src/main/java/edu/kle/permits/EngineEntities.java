@@ -28,6 +28,6 @@ import java.time.*;
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public @Column(name="document_id") Long id;
  public Long applicationId; public String documentName; public int versionNo; @Column(name="mime_type")public String contentType;
  public String contentHash; @Column(name="file_size")public long contentSize; @Column(columnDefinition="text") public String contentBase64;
- @Column(name="applicant_id")public Long uploadedBy; @Column(name="upload_date")public Instant uploadedAt;
+ @Column(name="uploaded_by")public Long uploadedBy; @Column(name="upload_date")public Instant uploadedAt;
  @Column(insertable=false,updatable=false) public String filePath;
 }

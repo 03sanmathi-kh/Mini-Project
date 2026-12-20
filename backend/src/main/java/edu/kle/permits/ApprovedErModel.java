@@ -10,11 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-@Entity @Table(name="applicants") class ApplicantProfile {
- @Id @Column(name="applicant_id")Long id;String name;String email;String passwordHash;String address;String phoneNo;
+@Entity @Table(name="users") class ApplicantProfile {
+ @Id @Column(name="user_id")Long id;String name;String email;String passwordHash;String address;String phoneNo;
 }
 @Entity @Table(name="officers") class OfficerProfile {
- @Id @Column(name="officer_id")Long id;String name;String email;String passwordHash;@Column(name="phone_number")String phoneNo;@Column(name="official_role")String officerRole;
+ @Id @Column(name="officer_id")Long id;String name;String email;String passwordHash;@Column(name="phone_no")String phoneNo;@Column(name="officer_role")String officerRole;
 }
 @Entity @Table(name="properties") class PropertyRecord {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="property_id")Long id;

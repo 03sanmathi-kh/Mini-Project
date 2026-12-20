@@ -45,7 +45,7 @@ import org.springframework.http.HttpStatus;
   if(match==null)throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,INVALID_CREDENTIALS);
   return switch(match.status){
    case PENDING->new RegistrationDtos.PublicStatus(RegistrationStatus.PENDING,"Registration awaiting Admin approval.",null);
-   case APPROVED,ACTIVATED->approvedStatus(match,input.registrationPassword());
+   case APPROVED->approvedStatus(match,input.registrationPassword());
    case REJECTED->new RegistrationDtos.PublicStatus(RegistrationStatus.REJECTED,"Registration rejected. Contact Admin for assistance.",match.rejectionReason);
   };
  }
@@ -66,10 +66,10 @@ import org.springframework.http.HttpStatus;
   if(r.registrationPasswordHash!=null&&encoder.matches(input.loginPassword(),r.registrationPasswordHash))throw bad("loginPassword: Choose a login password that is different from the applicant's registration password.");
   if(users.existsByEmailIgnoreCase(loginEmail))throw new ResponseStatusException(HttpStatus.CONFLICT,"loginEmail: This PermitWorks login email is already in use.");
   AppUser user=new AppUser(r.fullName,loginEmail,null,encoder.encode(input.loginPassword()),input.approvedRole());
-  user.phoneNo=r.phone;user.enabled=true;user.activationPending=false;user.locked=false;user.failedAttempts=0;
+  user.phoneNo=r.phone;user.enabled=true;user.locked=false;user.failedAttempts=0;
   users.saveAndFlush(user);
   Instant now=clock.instant();
-  r.userId=user.id;r.approvedRole=input.approvedRole();r.status=RegistrationStatus.APPROVED;r.reviewedAt=now;r.reviewedBy=actor.id;r.activationHash=null;
+  r.userId=user.id;r.approvedRole=input.approvedRole();r.status=RegistrationStatus.APPROVED;r.reviewedAt=now;r.reviewedBy=actor.id;
   r.rejectionReason=input.adminRemarks();
   requests.saveAndFlush(r);
   audit.record(actor,"REGISTRATION_APPROVED","registration",r.id,"approvedRole="+r.approvedRole+"; user="+user.id);
@@ -80,7 +80,7 @@ import org.springframework.http.HttpStatus;
  @Transactional public RegistrationDtos.AdminView reject(Long id,RegistrationDtos.Reject input,AppUser actor){
   admin(actor);if(!input.confirm()||input.reason()==null||input.reason().isBlank())throw bad("Confirm rejection and enter a reason.");safeText(input.reason());
   identity.lock();RegistrationRequest r=locked(id);pending(r);
-  r.status=RegistrationStatus.REJECTED;r.rejectionReason=input.reason().trim();r.reviewedAt=clock.instant();r.reviewedBy=actor.id;r.activationHash=null;r.activeEmail=null;
+  r.status=RegistrationStatus.REJECTED;r.rejectionReason=input.reason().trim();r.reviewedAt=clock.instant();r.reviewedBy=actor.id;r.activeEmail=null;
   audit.record(actor,"REGISTRATION_REJECTED","registration",r.id,"Request rejected; user-visible reason recorded.");events.save(new SecurityEvent(actor.id,"REGISTRATION_REJECTED",null));return view(r);
  }
 
