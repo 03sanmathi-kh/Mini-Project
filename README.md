@@ -1,4 +1,4 @@
-# PermitWorks
+# PermitWorks.
 
 **Live demo:** [https://permitworks.onrender.com](https://permitworks.onrender.com). It runs on a free plan, so the first visit after a quiet spell can take about a minute to load.
 
