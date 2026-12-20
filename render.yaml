@@ -1,8 +1,8 @@
-# Render Blueprint. Values marked "sync: false" are typed into Render's dashboard, never stored here.
+# Render- Blueprint. Values marked "sync: false" are typed into Render's dashboard, never stored here.
 services:
   - type: web
     name: permitworks
-    runtime: docker
+    runtime: docker  
     plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
